@@ -251,7 +251,7 @@ body.light .mosque-photo-cap{background:#fef3c7;color:#451a03}
   <div class="card" style="background:var(--card2);margin-top:14px"><h2>📝 ১৫ প্রশ্নের কুইজ</h2><p class="muted">একটি প্রশ্নের উত্তর দিলেই সঙ্গে সঙ্গে সঠিক/ভুল দেখাবে।</p><div id="quizBox"></div><div id="quizScore" style="font-weight:800;margin-top:10px"></div><button class="btn" onclick="resetQuiz()">🔄 কুইজ আবার দিন</button></div>
 </section>
 
-<div class="footer" style="font-size:.82rem">v3.1 • যাচাইকৃত: আসর (NOAA), হিজরি (Umm al-Qura + মাগরিব পর), কিবলা ২৭৮° / ৫২১৫ কি.মি. • অফলাইন-ফার্স্ট<br><span id="updatedLine">শেষ আপডেট: —</span><br>© <span id="footerName">গঙ্গানগর দক্ষিণপাড়া জামে মসজিদ</span> • তৈরি: অফলাইন-ফার্স্ট, একক index.html • নামাজের সময় মসজিদ কর্তৃপক্ষের সিদ্ধান্তই চূড়ান্ত</div>
+<div class="footer" style="font-size:.82rem">v3.4 • যাচাইকৃত: আসর (NOAA), হিজরি (Umm al-Qura + মাগরিব পর), কিবলা ২৭৮° / ৫২১৫ কি.মি. • অফলাইন-ফার্স্ট<br><span id="updatedLine">শেষ আপডেট: —</span><br>© <span id="footerName">গঙ্গানগর দক্ষিণপাড়া জামে মসজিদ</span> • তৈরি: অফলাইন-ফার্স্ট, একক index.html • নামাজের সময় মসজিদ কর্তৃপক্ষের সিদ্ধান্তই চূড়ান্ত</div>
 </div>
 
 <!-- TASBIH MODAL -->
@@ -295,7 +295,7 @@ body.light .mosque-photo-cap{background:#fef3c7;color:#451a03}
 <input id="pinInput" inputmode="numeric" maxlength="6" placeholder="••••••" style="text-align:center;font-size:1.4rem;letter-spacing:.4em">
 <p id="pinMsg" style="color:#fca5a5;font-weight:700"></p>
 <button class="btn" style="width:100%;padding:12px" onclick="checkPin()">✅ যাচাই করুন</button>
-<p class="muted" style="text-align:center">ডিফল্ট PIN: 645698 (অ্যাডমিন পরিবর্তন করতে পারবেন)</p>
+<p class="muted" style="text-align:center">PIN মনে না থাকলে মসজিদ কমিটির সাথে যোগাযোগ করুন।</p>
 </div></div>
 
 <!-- ADMIN MODAL -->
@@ -325,6 +325,7 @@ body.light .mosque-photo-cap{background:#fef3c7;color:#451a03}
 <h3>☁️ স্থায়ী সেভ ও ফাইল</h3>
 <p class="muted">সেভ করলে এই ডিভাইসের ব্রাউজারে তথ্য থেকে যাবে। GitHub-এ সবার জন্য প্রকাশ করতে নিচের ফাইলটি ডাউনলোড করে রিপোজিটরিতে আপলোড করুন।</p>
 <button class="btn gold" style="width:100%;padding:14px;font-size:1.05rem" onclick="downloadIndex()">📥 সরাসরি index.html ফাইল ডাউনলোড করুন</button>
+<p class="muted" style="margin-top:10px">সময় বদলে ফাইল রিপ্লেস করার পরও পুরনো সময় দেখালে নিচের বাটন চাপুন — এই ডিভাইসের পুরনো সেভ মুছে ফাইলের নতুন ডেটা আসবে।</p><button class="btn ghost" style="width:100%;margin-top:6px" onclick="resetLocalData()">🔄 পুরনো সেভ মুছে ফাইলের নতুন ডেটা আনুন</button>
 <div class="flex" style="margin-top:12px"><button class="btn" onclick="saveAdmin()">💾 এই ডিভাইসে সেভ করুন</button><button class="btn ghost" onclick="exportJSON()">📤 JSON ব্যাকআপ</button><button class="btn ghost" onclick="document.getElementById('importFile').click()">📥 JSON রিস্টোর</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)"></div>
 <label style="margin-top:14px">ম্যানুয়াল কোড দেখুন / কপি করুন</label><textarea id="codeView" rows="6" readonly placeholder="সেভ করার পর এখানে আপডেটেড কোড দেখা যাবে"></textarea><button class="btn ghost" onclick="copyCode()">📋 কোড কপি করুন</button>
 <p id="saveMsg" style="font-weight:700;color:var(--gold)"></p>
@@ -343,7 +344,7 @@ const DEFAULT_DATA = {
   subtitle: "প্রতিদিনের ৫ ওয়াক্ত ও জুমার নামাজের নির্ধারিত সময়সূচী",
   address: "গঙ্গানগর দক্ষিণপাড়া, সলিমাবাদ",
   lat: 23.730609, lon: 90.831868,
-  pin: "645698",
+  pin: "184612",
   hijriOffset: 0,
   notice: "",
   fund: "",
@@ -383,8 +384,9 @@ const DEFAULT_DATA = {
 };
 /* __DEFAULT_DATA_END__ */
 let appData = loadData();
-function loadData(){ try{ const s=localStorage.getItem('ganganagar_masjid_v2'); if(s){ const p=JSON.parse(s); return Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), p, {times:Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA.times)), p.times||{})}); } }catch(e){} return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+function loadData(){ const fresh=JSON.parse(JSON.stringify(DEFAULT_DATA)); try{ const s=localStorage.getItem('ganganagar_masjid_v2'); if(s){ const p=JSON.parse(s); if(fresh.updatedAt && (!p.updatedAt || fresh.updatedAt > p.updatedAt)){ return fresh; } return Object.assign(fresh, p, {times:Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA.times)), p.times||{})}); } }catch(e){} return fresh; }
 function saveLocal(){ try{ localStorage.setItem('ganganagar_masjid_v2', JSON.stringify(appData)); }catch(e){} }
+function resetLocalData(){ if(!confirm('এই ডিভাইসের পুরনো সেভ মুছে ফাইলের নতুন ডেটা ব্যবহার করবেন?')) return; try{ localStorage.removeItem('ganganagar_masjid_v2'); }catch(e){} location.reload(); }
 const BN_DIGITS=['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 function toBn(s){ return String(s).replace(/[0-9]/g, d=>BN_DIGITS[+d]); }
 function toEn(s){ return String(s).replace(/[০-৯]/g, d=>BN_DIGITS.indexOf(d)); }
@@ -712,17 +714,23 @@ function startCompass(){
   window.addEventListener('deviceorientation', handler, true);
 }
 function openQR(){ openModal('qrModal'); }
-function openCommitteeEdit(){ document.getElementById('pinInput').value=''; document.getElementById('pinMsg').textContent=''; openModal('pinModal'); sessionStorage.setItem('gm_next','committee'); }
-function openAdminGate(){ document.getElementById('pinInput').value=''; document.getElementById('pinMsg').textContent=''; openModal('pinModal'); sessionStorage.setItem('gm_next','admin'); }
+function openCommitteeEdit(){ document.getElementById('pinInput').value=''; _pinLockLoad(); document.getElementById('pinMsg').textContent=(Date.now()<pinLockUntil)?('🔒 '+toBn(Math.ceil((pinLockUntil-Date.now())/1000))+' সেকেন্ড লক — রিলোড করেও খুলবে না'):''; openModal('pinModal'); sessionStorage.setItem('gm_next','committee'); }
+function openAdminGate(){ document.getElementById('pinInput').value=''; _pinLockLoad(); document.getElementById('pinMsg').textContent=(Date.now()<pinLockUntil)?('🔒 '+toBn(Math.ceil((pinLockUntil-Date.now())/1000))+' সেকেন্ড লক — রিলোড করেও খুলবে না'):''; openModal('pinModal'); sessionStorage.setItem('gm_next','admin'); }
 
 // ---------- ADMIN ----------
 let failedPin=0; let pinLockUntil=0;
+function _pinLockLoad(){ try{ const s=localStorage.getItem('gm_pin_lock'); if(s){ const o=JSON.parse(s); failedPin=o.failed||0; pinLockUntil=o.lockUntil||0; } }catch(e){} }
+function _pinLockSave(){ try{ localStorage.setItem('gm_pin_lock', JSON.stringify({failed:failedPin, lockUntil:pinLockUntil})); }catch(e){} }
+function _pinLockClear(){ failedPin=0; pinLockUntil=0; try{ localStorage.removeItem('gm_pin_lock'); }catch(e){} }
+_pinLockLoad();
 function checkPin(){
+  _pinLockLoad();
   const now=Date.now(); if(now<pinLockUntil){ document.getElementById('pinMsg').textContent='⏳ '+toBn(Math.ceil((pinLockUntil-now)/1000))+' সেকেন্ড পর আবার চেষ্টা করুন'; return; }
+  if(pinLockUntil && now>=pinLockUntil){ _pinLockClear(); }
   document.getElementById('pinInput').value=document.getElementById('pinInput').value.replace(/[^0-9]/g,'').slice(0,6);
   const v=document.getElementById('pinInput').value.trim();
-  if(v===appData.pin){ failedPin=0; document.getElementById('pinInput').value=''; closeModal('pinModal'); const next=sessionStorage.getItem('gm_next')||'admin'; if(next==='committee'){ buildAdminForms(); switchTab('tab2', document.querySelector('[data-tab="tab2"]')); openModal('adminModal'); } else { buildAdminForms(); switchTab('tab1', document.querySelector('[data-tab="tab1"]')); openModal('adminModal'); } }
-  else { failedPin++; if(failedPin>=5){ pinLockUntil=Date.now()+30000; document.getElementById('pinMsg').textContent='🔒 ৫ বার ভুল — ৩০ সেকেন্ড লক'; setTimeout(()=>{ document.getElementById('pinMsg').textContent=''; },30000); } else document.getElementById('pinMsg').textContent='❌ ভুল PIN — বাকি চেষ্টা: '+toBn(5-failedPin); }
+  if(v===appData.pin){ _pinLockClear(); document.getElementById('pinInput').value=''; closeModal('pinModal'); const next=sessionStorage.getItem('gm_next')||'admin'; if(next==='committee'){ buildAdminForms(); switchTab('tab2', document.querySelector('[data-tab="tab2"]')); openModal('adminModal'); } else { buildAdminForms(); switchTab('tab1', document.querySelector('[data-tab="tab1"]')); openModal('adminModal'); } }
+  else { failedPin++; if(failedPin>=5){ pinLockUntil=Date.now()+30000; _pinLockSave(); document.getElementById('pinMsg').textContent='🔒 ৫ বার ভুল — ৩০ সেকেন্ড লক'; setTimeout(()=>{ document.getElementById('pinMsg').textContent=''; },30000); } else { _pinLockSave(); document.getElementById('pinMsg').textContent='❌ ভুল PIN — বাকি চেষ্টা: '+toBn(5-failedPin); } }
 }
 function switchTab(id, btn){
   ['tab1','tab2','tab3'].forEach(t=>document.getElementById(t).style.display=(t===id?'block':'none'));
@@ -730,7 +738,7 @@ function switchTab(id, btn){
 }
 function buildAdminForms(){
   document.getElementById('f_name').value=appData.mosqueName; document.getElementById('f_subtitle').value=appData.subtitle; document.getElementById('f_address').value=appData.address;
-  document.getElementById('f_pin').value=appData.pin; document.getElementById('f_hijriOffset').value=String(appData.hijriOffset); document.getElementById('f_notice').value=appData.notice||'';
+  document.getElementById('f_pin').value=''; document.getElementById('f_pin').placeholder='•••••• (খালি রাখলে আগের PIN থাকবে)'; document.getElementById('f_hijriOffset').value=String(appData.hijriOffset); document.getElementById('f_notice').value=appData.notice||'';
   document.getElementById('f_astroMode').value=appData.astroMode||'auto'; document.getElementById('f_manualSunrise').value=appData.manualSunrise||''; document.getElementById('f_manualSahri').value=appData.manualSahri||''; document.getElementById('f_manualIftar').value=appData.manualIftar||'';
   document.getElementById('f_lat').value=appData.lat; document.getElementById('f_lon').value=appData.lon; document.getElementById('f_fund').value=appData.fund||''; document.getElementById('f_firebase').value=appData.firebaseUrl||''; const _su=document.getElementById('f_siteUrl'); if(_su) _su.value=appData.siteUrl||'';
   const te=document.getElementById('timeEditors'); te.innerHTML='';
