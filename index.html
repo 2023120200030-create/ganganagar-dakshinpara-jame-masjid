@@ -963,5 +963,94 @@ setInterval(tick,1000); tick();
 document.querySelectorAll('.modal').forEach(m=>{ m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open')); });
 </script>
+<!-- Firebase App, Auth ও Realtime Database SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyAjHJdh9LQSxK0KlijxBk02VzdVZCOx0NE",
+    authDomain: "ganganagar-masjid.firebaseapp.com",
+    databaseURL: "https://ganganagar-masjid-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "ganganagar-masjid",
+    storageBucket: "ganganagar-masjid.firebasestorage.app",
+    messagingSenderId: "929063208330",
+    appId: "1:929063208330:web:5fd3bbfd3788909a5f7473"
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  const auth = firebase.auth();
+  const db = firebase.database();
+  const masjidRef = db.ref("masjidLiveData");
+  let isSyncingFromCloud = false;
+
+  const cloudBtn = document.createElement("button");
+  cloudBtn.style.cssText = "position:fixed;bottom:14px;left:14px;z-index:9999;padding:8px 14px;border-radius:20px;border:none;background:#0f5132;color:#fff;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.25);";
+  cloudBtn.innerText = "☁️ অ্যাডমিন ক্লাউড লগইন";
+  document.body.appendChild(cloudBtn);
+
+  auth.onAuthStateChanged((user) => {
+    if (user) {
+      cloudBtn.innerText = "🟢 ক্লাউড যুক্ত (" + user.email.split("@")[0] + ")";
+      cloudBtn.style.background = "#198754";
+    } else {
+      cloudBtn.innerText = "☁️ অ্যাডমিন ক্লাউড লগইন";
+      cloudBtn.style.background = "#0f5132";
+    }
+  });
+
+  cloudBtn.onclick = async () => {
+    if (auth.currentUser) {
+      if (confirm("আপনি কি ক্লাউড অ্যাডমিন থেকে লগআউট করতে চান?")) {
+        await auth.signOut();
+      }
+      return;
+    }
+    const email = prompt("Firebase অ্যাডমিন ইমেইল দিন:");
+    if (!email) return;
+    const pass = prompt("Firebase অ্যাডমিন পাসওয়ার্ড দিন:");
+    if (!pass) return;
+    try {
+      await auth.signInWithEmailAndPassword(email.trim(), pass);
+      alert("✅ সফলভাবে ক্লাউডে লগইন হয়েছে! এখন সময় বদলে Save চাপলেই সবার ফোনে আপডেট হবে।");
+    } catch (err) {
+      alert("❌ লগইন ব্যর্থ হয়েছে: " + err.message);
+    }
+  };
+
+  const originalSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (key, value) {
+    originalSetItem(key, value);
+    if (!isSyncingFromCloud && typeof value === "string" && value.startsWith("{")) {
+      if (auth.currentUser) {
+        masjidRef.set({
+          storageKey: key,
+          payload: value,
+          updatedAt: Date.now()
+        }).catch((e) => console.error("Firebase সেভ এরর:", e));
+      }
+    }
+  };
+
+  masjidRef.on("value", (snapshot) => {
+    const data = snapshot.val();
+    if (!data || !data.storageKey || !data.payload) return;
+    const currentLocal = localStorage.getItem(data.storageKey);
+    if (currentLocal !== data.payload) {
+      isSyncingFromCloud = true;
+      originalSetItem(data.storageKey, data.payload);
+      isSyncingFromCloud = false;
+      if (typeof renderAll === "function") {
+        renderAll();
+      } else {
+        location.reload();
+      }
+    }
+  });
+</script>
+  
 </body>
 </html>
