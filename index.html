@@ -972,7 +972,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySele
   const firebaseConfig = {
     apiKey: "AIzaSyAjHJdh9LQSxK0KlijxBk02VzdVZCOx0NE",
     authDomain: "ganganagar-masjid.firebaseapp.com",
-    databaseURL: "https://ganganagar-masjid-default-rtdb.asia-southeast1.firebasedatabase.app",
+    databaseURL: "https://ganganagar-masjid-default-rtdb.firebaseio.com",
     projectId: "ganganagar-masjid",
     storageBucket: "ganganagar-masjid.firebasestorage.app",
     messagingSenderId: "929063208330",
@@ -986,6 +986,33 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySele
   const db = firebase.database();
   const masjidRef = db.ref("masjidLiveData");
   let isSyncingFromCloud = false;
+  let lastPushedSnapshot = "";
+
+  function getLocalSnapshot() {
+    const dump = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !k.startsWith("firebase:")) {
+        dump[k] = localStorage.getItem(k);
+      }
+    }
+    return JSON.stringify(dump);
+  }
+
+  function pushToCloud(forceAlert) {
+    if (!auth.currentUser || isSyncingFromCloud) return;
+    const raw = getLocalSnapshot();
+    if (raw === "{}" || (!forceAlert && raw === lastPushedSnapshot)) return;
+    lastPushedSnapshot = raw;
+    masjidRef.set({
+      dump: raw,
+      updatedAt: Date.now()
+    }).then(() => {
+      if (forceAlert) alert("✅ ক্লাউডে সময়সূচী সিঙ্ক হয়েছে!");
+    }).catch((e) => {
+      alert("❌ ক্লাউড সেভ এরর: " + e.message);
+    });
+  }
 
   const cloudBtn = document.createElement("button");
   cloudBtn.style.cssText = "position:fixed;bottom:14px;left:14px;z-index:9999;padding:8px 14px;border-radius:20px;border:none;background:#0f5132;color:#fff;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.25);";
@@ -996,11 +1023,18 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySele
     if (user) {
       cloudBtn.innerText = "🟢 ক্লাউড যুক্ত (" + user.email.split("@")[0] + ")";
       cloudBtn.style.background = "#198754";
+      setTimeout(() => pushToCloud(false), 800);
     } else {
       cloudBtn.innerText = "☁️ অ্যাডমিন ক্লাউড লগইন";
       cloudBtn.style.background = "#0f5132";
     }
   });
+
+  setInterval(() => {
+    if (auth.currentUser && !isSyncingFromCloud) {
+      pushToCloud(false);
+    }
+  }, 2000);
 
   cloudBtn.onclick = async () => {
     if (auth.currentUser) {
@@ -1015,38 +1049,32 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySele
     if (!pass) return;
     try {
       await auth.signInWithEmailAndPassword(email.trim(), pass);
-      alert("✅ সফলভাবে ক্লাউডে লগইন হয়েছে! এখন সময় বদলে Save চাপলেই সবার ফোনে আপডেট হবে।");
+      pushToCloud(true);
     } catch (err) {
       alert("❌ লগইন ব্যর্থ হয়েছে: " + err.message);
     }
   };
 
-  const originalSetItem = localStorage.setItem.bind(localStorage);
-  localStorage.setItem = function (key, value) {
-    originalSetItem(key, value);
-    if (!isSyncingFromCloud && typeof value === "string" && value.startsWith("{")) {
-      if (auth.currentUser) {
-        masjidRef.set({
-          storageKey: key,
-          payload: value,
-          updatedAt: Date.now()
-        }).catch((e) => console.error("Firebase সেভ এরর:", e));
-      }
-    }
-  };
-
   masjidRef.on("value", (snapshot) => {
     const data = snapshot.val();
-    if (!data || !data.storageKey || !data.payload) return;
-    const currentLocal = localStorage.getItem(data.storageKey);
-    if (currentLocal !== data.payload) {
-      isSyncingFromCloud = true;
-      originalSetItem(data.storageKey, data.payload);
-      isSyncingFromCloud = false;
-      if (typeof renderAll === "function") {
-        renderAll();
-      } else {
-        location.reload();
+    if (!data || !data.dump) return;
+    const currentRaw = getLocalSnapshot();
+    if (currentRaw !== data.dump) {
+      try {
+        const parsed = JSON.parse(data.dump);
+        isSyncingFromCloud = true;
+        Object.keys(parsed).forEach((k) => {
+          localStorage.setItem(k, parsed[k]);
+        });
+        lastPushedSnapshot = getLocalSnapshot();
+        isSyncingFromCloud = false;
+        if (typeof renderPrayer === "function") renderPrayer();
+        if (typeof renderStatic === "function") renderStatic();
+        if (!auth.currentUser) {
+          location.reload();
+        }
+      } catch (e) {
+        isSyncingFromCloud = false;
       }
     }
   });
